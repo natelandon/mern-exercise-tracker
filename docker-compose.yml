@@ -1,0 +1,32 @@
+# Local MongoDB for development:   docker compose up -d mongo
+# Whole app (API + built client):  docker compose up --build
+services:
+  mongo:
+    image: mongo:8.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017" # loopback only; never expose an unauthenticated mongod to the network
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/splits
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGINS: http://localhost:4000
+    ports:
+      - "127.0.0.1:4000:4000"
+
+volumes:
+  mongo-data:
