@@ -1,43 +1,33 @@
 {
   "name": "mern-exercise-tracker",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.3.2",
-    "@testing-library/user-event": "^7.1.2",
-    "axios": "^0.28.0",
-    "bootstrap": "^4.5.0",
-    "react": "^16.13.1",
-    "react-bootstrap": "^1.2.2",
-    "react-datepicker": "^3.1.3",
-    "react-dom": "^16.13.1",
-    "react-router-dom": "^5.2.0",
-    "react-scripts": "3.4.1",
-    "@snyk/protect": "latest"
+  "description": "Splits: a MERN training log. React 19 + TypeScript (Vite) frontend, Express 5 + Mongoose API, MongoDB.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.22"
   },
+  "workspaces": [
+    "server",
+    "client"
+  ],
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "prepare": "npm run snyk-protect",
-    "snyk-protect": "snyk-protect"
+    "db:up": "docker compose up -d mongo",
+    "db:down": "docker compose stop mongo",
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "npm run start -w server",
+    "seed": "npm run seed -w server",
+    "test": "npm run test -w server && npm run test -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "lint": "npm run lint -w server && npm run lint -w client"
   },
-  "eslintConfig": {
-    "extends": "react-app"
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "snyk": true
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "^10.0.0"
+    }
+  }
 }
