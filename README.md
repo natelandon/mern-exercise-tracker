@@ -3,6 +3,8 @@
 Log workouts for a small squad, keep a roster, and see the week's minutes on a stadium-style scoreboard.
 It's a full MERN app: **MongoDB**, **Express 5**, **React 19** and **Node**, written end to end in TypeScript.
 
+**Live demo:** https://mern-exercise-tracker-xi.vercel.app (Vercel + MongoDB Atlas, seeded with demo data)
+
 ![Training log with scoreboard and session lanes](docs/screenshots/log.png)
 
 | Log a session (with validation) | Roster | Phone |
@@ -68,6 +70,25 @@ docker compose --profile app up --build
 ```
 
 This builds the client, compiles the API, and serves both from one Node container at http://localhost:4000, next to a MongoDB container. Both ports are bound to `127.0.0.1` only.
+
+### Deploying to Vercel
+
+[`vercel.json`](vercel.json) and [`api/index.ts`](api/index.ts) make `vercel deploy` work as is:
+
+- The client builds to Vercel's CDN. `/api/*` is rewritten to the Express app, which runs as one serverless function.
+- Each warm function instance reuses one MongoDB connection with a small pool, so a burst of requests doesn't exhaust Atlas's connection limit. Connection failures are logged by error type only, never with the URI.
+- The database comes from the [MongoDB Atlas integration](https://vercel.com/marketplace/mongodbatlas) on the Vercel Marketplace, which injects `MONGODB_URI` into the project. Any MongoDB that accepts connections from Vercel works too.
+- Set `CORS_ORIGINS` to the deployment's origin. Static pages get the same CSP and HSTS headers as the API, and the function trusts one proxy hop so rate limits key on the real client IP.
+
+To load the demo data into the deployed database, pull the URI and run the seed against it:
+
+```bash
+vercel env pull .env.vercel --environment production
+```
+
+```bash
+MONGODB_URI="$(grep '^MONGODB_URI=' .env.vercel | cut -d= -f2- | tr -d '"')" npm run seed && rm .env.vercel
+```
 
 ### Scripts
 
