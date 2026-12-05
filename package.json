@@ -23,7 +23,7 @@
     "lint": "npm run lint -w server && npm run lint -w client"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.0.7"
   },
   "overrides": {
     "eslint-plugin-jsx-a11y": {
